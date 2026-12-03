@@ -1,48 +1,38 @@
-
 package org.ghizlane.aspect;
 
+import org.ghizlane.entities.Compte;
+import org.ghizlane.metier.IMetier;
 import org.aspectj.lang.ProceedingJoinPoint;
-import org.aspectj.lang.annotation.*;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Pointcut;
+import org.aspectj.lang.annotation.AfterReturning;
+import org.aspectj.lang.annotation.Before;
+import org.aspectj.lang.annotation.AfterThrowing;
+import org.springframework.stereotype.Component;
 
 @Aspect
+@Component
 public class AnnotationAspect {
 
-    @Pointcut(
-            "execution(* org.ghizlane.metier..*(..))"
-    )
-    public void metierMethods() {
-    }
+    @Around("execution(* org.ghizlane.metier.MetierImpl.retirer(..)) && args(code,montant)")
+    public Object verifierSolde(
+            ProceedingJoinPoint joinPoint,
+            Long code,
+            double montant) throws Throwable {
 
-    @Before("metierMethods()")
-    public void beforeMethod() {
-        System.out.println(
-                "[ANNOTATION ASPECT] Avant la méthode"
-        );
-    }
+        IMetier metier = (IMetier) joinPoint.getTarget();
 
-    @After("metierMethods()")
-    public void afterMethod() {
-        System.out.println(
-                "[ANNOTATION ASPECT] Après la méthode"
-        );
-    }
+        Compte compte = metier.consulter(code);
 
-    @Around(
-            "execution(double org.ghizlane.metier.IMetier.consulterSolde())"
-    )
-    public Object aroundMethod(
-            ProceedingJoinPoint joinPoint) throws Throwable {
+        if (compte.getSolde() < montant) {
 
-        System.out.println(
-                "[ANNOTATION ASPECT] Avant Around"
-        );
+            throw new RuntimeException(
+                    "Solde insuffisant ! Retrait impossible."
+            );
+        }
 
-        Object resultat = joinPoint.proceed();
-
-        System.out.println(
-                "[ANNOTATION ASPECT] Après Around"
-        );
-
-        return resultat;
+        // Si le solde est suffisant, on autorise le retrait.
+        return joinPoint.proceed();
     }
 }

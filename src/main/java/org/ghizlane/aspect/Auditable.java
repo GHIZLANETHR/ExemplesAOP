@@ -1,7 +1,10 @@
-
 package org.ghizlane.aspect;
 
-public interface Auditable {
+import java.lang.annotation.*;
 
-    void effectuerAudit();
+@Target(ElementType.METHOD)
+@Retention(RetentionPolicy.RUNTIME)
+@Documented
+public @interface Auditable {
+    String value() default "USER";
 }

@@ -3,26 +3,39 @@ package org.ghizlane.metier;
 import org.ghizlane.entities.Compte;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @Service
 public class MetierImpl implements IMetier {
 
-    private Compte compte = new Compte(1L, 10000);
+    private final Map<Long, Compte> comptes = new HashMap<>();
 
     @Override
-    public void verser(double montant) {
+    public void ajouterCompte(Compte compte) {
+        comptes.put(compte.getCode(), compte);
+    }
+
+    @Override
+    public void verser(Long code, double montant) {
+        Compte compte = consulter(code);
         compte.setSolde(compte.getSolde() + montant);
-        System.out.println("Versement effectué : " + montant);
     }
 
     @Override
-    public void retirer(double montant) {
+    public void retirer(Long code, double montant) {
+        Compte compte = consulter(code);
         compte.setSolde(compte.getSolde() - montant);
-        System.out.println("Retrait effectué : " + montant);
     }
 
     @Override
-    public double consulterSolde() {
-        System.out.println("Consultation du solde...");
-        return compte.getSolde();
+    public Compte consulter(Long code) {
+        Compte compte = comptes.get(code);
+
+        if (compte == null) {
+            throw new RuntimeException("Compte introuvable !");
+        }
+
+        return compte;
     }
 }

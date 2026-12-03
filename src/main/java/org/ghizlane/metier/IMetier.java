@@ -1,11 +1,14 @@
-
 package org.ghizlane.metier;
+
+import org.ghizlane.entities.Compte;
 
 public interface IMetier {
 
-    void verser(double montant);
+    void ajouterCompte(Compte compte);
 
-    void retirer(double montant);
+    void verser(Long code, double montant);
 
-    double consulterSolde();
+    void retirer(Long code, double montant);
+
+    Compte consulter(Long code);
 }

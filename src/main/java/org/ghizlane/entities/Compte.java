@@ -1,10 +1,12 @@
-
 package org.ghizlane.entities;
 
 public class Compte {
 
     private Long code;
     private double solde;
+
+    public Compte() {
+    }
 
     public Compte(Long code, double solde) {
         this.code = code;
