@@ -1,50 +1,28 @@
-
 package org.ghizlane.metier;
 
 import org.ghizlane.entities.Compte;
-import java.util.HashMap;
-import java.util.Map;
+import org.springframework.stereotype.Service;
 
+@Service
 public class MetierImpl implements IMetier {
 
-    private Map<Long, Compte> comptes = new HashMap<>();
+    private Compte compte = new Compte(1L, 10000);
 
     @Override
-    public void addCompte(Long code, Compte compte) {
-        comptes.put(code, compte);
-        System.out.println("Compte ajouté avec succès !");
+    public void verser(double montant) {
+        compte.setSolde(compte.getSolde() + montant);
+        System.out.println("Versement effectué : " + montant);
     }
 
     @Override
-    public void verser(Long code, double solde) {
-        Compte compte = getCompte(code);
-
-        compte.setSolde(compte.getSolde() + solde);
-
-        System.out.println("Versement effectué : " + solde + " DH");
+    public void retirer(double montant) {
+        compte.setSolde(compte.getSolde() - montant);
+        System.out.println("Retrait effectué : " + montant);
     }
 
     @Override
-    public void retirer(Long code, double solde) {
-        Compte compte = getCompte(code);
-
-        if (compte.getSolde() < solde) {
-            throw new RuntimeException("Solde insuffisant !");
-        }
-
-        compte.setSolde(compte.getSolde() - solde);
-
-        System.out.println("Retrait effectué : " + solde + " DH");
-    }
-
-    @Override
-    public Compte getCompte(Long code) {
-        Compte compte = comptes.get(code);
-
-        if (compte == null) {
-            throw new RuntimeException("Compte introuvable !");
-        }
-
-        return compte;
+    public double consulterSolde() {
+        System.out.println("Consultation du solde...");
+        return compte.getSolde();
     }
 }

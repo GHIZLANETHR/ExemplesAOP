@@ -1,36 +1,34 @@
 
 package org.ghizlane;
 
-import org.ghizlane.entities.Compte;
 import org.ghizlane.metier.IMetier;
-import org.ghizlane.metier.MetierImpl;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-public class Application {
+@SpringBootApplication
+public class Application implements CommandLineRunner {
+
+    private final IMetier metier;
+
+    public Application(IMetier metier) {
+        this.metier = metier;
+    }
 
     public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
 
-        IMetier metier = new MetierImpl();
+    @Override
+    public void run(String... args) {
 
-        // Ajouter deux comptes bancaires
-        metier.addCompte(1L, new Compte(1L, 5000));
-        metier.addCompte(2L, new Compte(2L, 10000));
+        System.out.println("\n===== VERSEMENT =====");
+        metier.verser(2000);
 
-        // Afficher les comptes
-        System.out.println("\n--- Comptes initiaux ---");
-        System.out.println(metier.getCompte(1L));
-        System.out.println(metier.getCompte(2L));
+        System.out.println("\n===== RETRAIT =====");
+        metier.retirer(1000);
 
-        // Versement
-        System.out.println("\n--- Versement ---");
-        metier.verser(1L, 2000);
-
-        // Retrait
-        System.out.println("\n--- Retrait ---");
-        metier.retirer(2L, 3000);
-
-        // Afficher les comptes après opérations
-        System.out.println("\n--- Comptes après opérations ---");
-        System.out.println(metier.getCompte(1L));
-        System.out.println(metier.getCompte(2L));
+        System.out.println("\n===== CONSULTATION =====");
+        System.out.println("Solde final : " + metier.consulterSolde());
     }
 }
